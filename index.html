@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Editor de Posts Profissional</title>
+    
+    <!-- Material Design Lite -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
+    <link rel="stylesheet" href="https://code.getmdl.io/1.3.0/material.indigo-pink.min.css">
+    <script defer src="https://code.getmdl.io/1.3.0/material.min.js"></script>
+    
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    
+    <!-- html2canvas para download da imagem -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Montserrat:wght@400;500;700&family=Open+Sans:wght@400;600;700&family=Poppins:wght@400;500;700&family=Lato:wght@400;700&family=Oswald:wght@400;500;700&family=Source+Sans+Pro:wght@400;600;700&family=Playfair+Display:wght@400;700&family=Merriweather:wght@400;700&family=Raleway:wght@400;600;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #2C5F9B;
+            --secondary: #4CAF50;
+            --accent: #FF5722;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --background: #e9ecef;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Roboto', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 0.8s ease;
+        }
+        
+        h1 {
+            color: var(--primary);
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .app-description {
+            color: #6c757d;
+            max-width: 800px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .form-container {
+            flex: 1;
+            min-width: 400px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            animation: slideInLeft 0.8s ease;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .preview-container {
+            flex: 1.5;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: slideInRight 0.8s ease;
+        }
+        
+        .section-title {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--primary);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary);
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .custom-post {
+            width: 100%;
+            max-width: 600px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+        
+       .post-image-container {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+}
+        
+        .post-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: cover;
+        }
+        
+        .upload-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #adb5bd;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            color: #ced4da;
+        }
+        
+        .text-overlay {
+            position: absolute;
+            padding: 5px;
+            z-index: 10;
+            user-select: none;
+            background: transparent !important;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+            cursor: move;
+            transition: transform 0.1s;
+        }
+        
+        .text-overlay.dragging {
+            opacity: 0.9;
+            transform: scale(1.05);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .text-content {
+            background: transparent !important;
+            padding: 5px;
+            display: inline-block;
+        }
+        
+        .text-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 500px;
+        }
+        
+        .control-group {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .control-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .position-controls {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .position-btn {
+            padding: 10px 5px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .position-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .position-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+        
+        .style-btn {
+            flex: 1;
+            min-width: 60px;
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .style-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .style-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .color-option {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.1);
+        }
+        
+        .color-option.active {
+            border-color: white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        
+        .download-btn {
+            margin-top: 30px;
+            width: 100%;
+            max-width: 600px;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--primary) 0%, #3f51b5 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+        }
+        
+        .download-btn:disabled {
+            background: #adb5bd;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            flex-direction: column;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideInLeft {
+            from { transform: translateX(-30px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(30px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .font-option {
+            padding: 8px 12px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        
+        .font-option:hover {
+            background: #e9ecef;
+        }
+        
+        .font-option.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .position-pad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 5px;
+            width: 120px;
+            height: 120px;
+            margin: 0 auto;
+        }
+        
+        .coord-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .coord-input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .coord-input label {
+            min-width: 70px;
+            font-weight: 500;
+        }
+        
+        .coord-input input {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            background: #f8f9fa;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 5px 5px 0 0;
+            margin-right: 5px;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: white;
+            border-color: #dee2e6;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .slider-container {
+            margin: 15px 0;
+        }
+        
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+        }
+        
+        .slider-value {
+            text-align: center;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        
+        .bold-toggle {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .template-section {
+            margin-top: 30px;
+            border-top: 1px solid #dee2e6;
+            padding-top: 20px;
+        }
+        
+        .template-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .template-btn {
+            padding: 10px 15px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .template-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .template-btn.primary {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        @media (max-width: 1200px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .text-controls {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .form-container, .preview-container {
+                min-width: 100%;
+            }
+            
+            .post-image-container {
+                height: 350px;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 100px;
+                text-align: center;
+                padding: 8px 12px;
+                font-size: 0.9rem;
+            }
+            
+            .template-controls {
+                flex-wrap: wrap;
+            }
+            
+            .template-btn {
+                flex: 1;
+                min-width: 120px;
+            }
+        }
+        
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .logo span {
+            color: var(--accent);
+        }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 95, 155, 0.2);
+        }
+        
+        .tab-section {
+            margin-bottom: 20px;
+        }
+        
+        .text-preview {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--dark);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 4px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .toast.show {
+            opacity: 1;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #6c757d;
+        }
+        
+        .template-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin: 15px 0;
+        }
+        
+        .template-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #dee2e6;
+            transition: background 0.2s;
+        }
+        
+        .template-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .template-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .template-action-btn {
+            padding: 6px 12px;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .template-action-btn.load {
+            color: var(--primary);
+        }
+        
+        .template-action-btn.delete {
+            color: var(--danger);
+        }
+        
+        .template-action-btn:hover {
+            background: #f8f9fa;
+        }
+        
+        .no-templates {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            padding: 20px;
+        }
+        
+        .input-error {
+            border-color: var(--danger) !important;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2) !important;
+        }
+        
+        .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">Post<span>Pro</span></div>
+            <h1>Editor de Posts Profissional</h1>
+            <p class="app-description">Crie posts personalizados com opções avançadas de edição de texto. Faça upload de uma imagem, adicione informações e customize conforme necessário.</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="form-container">
+                <h2 class="section-title">Configurações do Post</h2>
+                
+                <div class="form-group">
+                    <label class="control-title">Upload da Imagem</label>
+                    <button class="mdl-button mdl-js-button mdl-button--raised mdl-button--colored" id="upload-trigger" style="width: 100%;">
+                        <i class="material-icons">file_upload</i> Selecionar Imagem
+                    </button>
+                    <input type="file" id="image-upload" accept="image/*" class="hidden">
+                    <div id="file-name" style="margin-top: 10px; color: #6c757d;">Nenhum arquivo selecionado</div>
+                    <div id="file-error" class="error-message hidden"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="control-title">Informações do Exame</label>
+                         
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" data-tab="type">Tipo de Exame</div>
+                    <div class="tab" data-tab="date">Data</div>
+                    <div class="tab" data-tab="custom">Texto Personalizado</div>
+                </div>
+                
+                <div class="text-controls">
+                    <!-- Controles para Tipo de Exame -->
+                    <div class="tab-content active" id="type-controls">
+                        <div class="control-group">
+                            <div class="control-title">Posição do Texto</div>
+                            <p style="margin-bottom: 10px; font-size: 14px; color: #6c757d;">Arraste o texto na imagem ou use os controles abaixo:</p>
+                            <div class="coord-controls">
+                                 <div>
+                            <label for="exam-type">Tipo de Exame</label>
+                            <input type="text" id="exam-type" placeholder="Ex: Ultrassonografia">
+                        </div>
+                                <div class="coord-input">
+                                    <label for="type-position-x">Posição X:</label>
+                                    <input type="number" id="type-position-x" value="20" min="0" max="100">
+                                </div>
+                                <div class="coord-input">
+                                    <label for="type-position-y">Posição Y:</label>
+                                    <input type="number" id="type-position-y" value="20" min="0" max="100">
+                                </div>
+                            </div>
+                            <div class="position-pad">
+                                <div class="position-btn" data-dir="top-left" data-for="type"><i class="material-icons">arrow_back</i><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="top" data-for="type"><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="top-right" data-for="type"><i class="material-icons">arrow_forward</i><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="left" data-for="type"><i class="material-icons">arrow_back</i></div>
+                                <div class="position-btn" data-dir="center" data-for="type"><i class="material-icons">center_focus_strong</i></div>
+                                <div class="position-btn" data-dir="right" data-for="type"><i class="material-icons">arrow_forward</i></div>
+                                <div class="position-btn" data-dir="bottom-left" data-for="type"><i class="material-icons">arrow_back</i><i class="material-icons">arrow_downward</i></div>
+                                <div class="position-btn" data-dir="bottom" data-for="type"><i class="material-icons">arrow_downward</i></div>
+                                <div class="position-btn" data-dir="bottom-right" data-for="type"><i class="material-icons">arrow_forward</i><i class="material-icons">arrow_downward</i></div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Tamanho da Fonte</div>
+                            <div class="slider-container">
+                                <input type="range" min="12" max="72" value="28" class="slider" id="type-font-size">
+                                <div class="slider-value" id="type-font-size-value">28px</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Cor do Texto</div>
+                            <div class="btn-group">
+                                <div class="color-option active" style="background: #FFFFFF;" data-color="#FFFFFF" data-for="type"></div>
+                                <div class="color-option" style="background: #FF5252;" data-color="#FF5252" data-for="type"></div>
+                                <div class="color-option" style="background: #4CAF50;" data-color="#4CAF50" data-for="type"></div>
+                                <div class="color-option" style="background: #2196F3;" data-color="#2196F3" data-for="type"></div>
+                                <div class="color-option" style="background: #FFC107;" data-color="#FFC107" data-for="type"></div>
+                                <div class="color-option" style="background: #9C27B0;" data-color="#9C27B0" data-for="type"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Estilo da Fonte</div>
+                            <div class="btn-group" style="flex-direction: column;">
+                                <div class="font-option active" data-font="'Montserrat', sans-serif" data-for="type">Montserrat</div>
+                                <div class="font-option" data-font="'Roboto', sans-serif" data-for="type">Roboto</div>
+                                <div class="font-option" data-font="'Poppins', sans-serif" data-for="type">Poppins</div>
+                                <div class="font-option" data-font="'Playfair Display', serif" data-for="type">Playfair Display</div>
+                                <div class="font-option" data-font="'Lato', sans-serif" data-for="type">Lato</div>
+                                <div class="font-option" data-font="'Oswald', sans-serif" data-for="type">Oswald</div>
+                                <div class="font-option" data-font="'Raleway', sans-serif" data-for="type">Raleway</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="bold-toggle">
+                                <input type="checkbox" id="type-bold" data-for="type">
+                                <label for="type-bold">Texto em Negrito</label>
+                            </div>
+                        </div>
+                        
+                        <div class="text-preview" id="type-preview">
+                            Preview do texto
+                        </div>
+                    </div>
+                    
+                    <!-- Controles para Data -->
+                    <div class="tab-content" id="date-controls">
+                        <div class="control-group">
+                            <div class="control-title">Posição do Texto</div>
+                            <p style="margin-bottom: 10px; font-size: 14px; color: #6c757d;">Arraste o texto na imagem ou use os controles abaixo:</p>
+                            <div class="coord-controls">
+                            <div>
+                                <label for="exam-date">Data do Exame</label>
+                                <input type="text" id="exam-date" placeholder="Ex: 25 de Outubro de 2023">
+                            </div>
+                                <div class="coord-input">
+                                    <label for="date-position-x">Posição X:</label>
+                                    <input type="number" id="date-position-x" value="20" min="0" max="100">
+                                </div>
+                                <div class="coord-input">
+                                    <label for="date-position-y">Posição Y:</label>
+                                    <input type="number" id="date-position-y" value="40" min="0" max="100">
+                                </div>
+                            </div>
+                            <div class="position-pad">
+                                <div class="position-btn" data-dir="top-left" data-for="date"><i class="material-icons">arrow_back</i><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="top" data-for="date"><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="top-right" data-for="date"><i class="material-icons">arrow_forward</i><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="left" data-for="date"><i class="material-icons">arrow_back</i></div>
+                                <div class="position-btn" data-dir="center" data-for="date"><i class="material-icons">center_focus_strong</i></div>
+                                <div class="position-btn" data-dir="right" data-for="date"><i class="material-icons">arrow_forward</i></div>
+                                <div class="position-btn" data-dir="bottom-left" data-for="date"><i class="material-icons">arrow_back</i><i class="material-icons">arrow_downward</i></div>
+                                <div class="position-btn" data-dir="bottom" data-for="date"><i class="material-icons">arrow_downward</i></div>
+                                <div class="position-btn" data-dir="bottom-right" data-for="date"><i class="material-icons">arrow_forward</i><i class="material-icons">arrow_downward</i></div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Tamanho da Fonte</div>
+                            <div class="slider-container">
+                                <input type="range" min="12" max="72" value="24" class="slider" id="date-font-size">
+                                <div class="slider-value" id="date-font-size-value">24px</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Cor do Texto</div>
+                            <div class="btn-group">
+                                <div class="color-option active" style="background: #FFFFFF;" data-color="#FFFFFF" data-for="date"></div>
+                                <div class="color-option" style="background: #FF5252;" data-color="#FF5252" data-for="date"></div>
+                                <div class="color-option" style="background: #4CAF50;" data-color="#4CAF50" data-for="date"></div>
+                                <div class="color-option" style="background: #2196F3;" data-color="#2196F3" data-for="date"></div>
+                                <div class="color-option" style="background: #FFC107;" data-color="#FFC107" data-for="date"></div>
+                                <div class="color-option" style="background: #9C27B0;" data-color="#9C27B0" data-for="date"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Estilo da Fonte</div>
+                            <div class="btn-group" style="flex-direction: column;">
+                                <div class="font-option active" data-font="'Montserrat', sans-serif" data-for="date">Montserrat</div>
+                                <div class="font-option" data-font="'Roboto', sans-serif" data-for="date">Roboto</div>
+                                <div class="font-option" data-font="'Poppins', sans-serif" data-for="date">Poppins</div>
+                                <div class="font-option" data-font="'Playfair Display', serif" data-for="date">Playfair Display</div>
+                                <div class="font-option" data-font="'Lato', sans-serif" data-for="date">Lato</div>
+                                <div class="font-option" data-font="'Oswald', sans-serif" data-for="date">Oswald</div>
+                                <div class="font-option" data-font="'Raleway', sans-serif" data-for="date">Raleway</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="bold-toggle">
+                                <input type="checkbox" id="date-bold" data-for="date">
+                                <label for="date-bold">Texto em Negrito</label>
+                            </div>
+                        </div>
+                        
+                        <div class="text-preview" id="date-preview">
+                            Preview do texto
+                        </div>
+                    </div>
+                    
+                    <!-- Controles para Texto Personalizado -->
+                    <div class="tab-content" id="custom-controls">
+                        <div class="control-group">
+                            <div class="control-title">Posição do Texto</div>
+                            <p style="margin-bottom: 10px; font-size: 14px; color: #6c757d;">Arraste o texto na imagem ou use os controles abaixo:</p>
+                            <div class="coord-controls">
+                                        
+                                <div>
+                                    <label for="custom-text">Texto Personalizado</label>
+                                    <input type="text" id="custom-text" placeholder="Digite texto adicional">
+                                </div>
+                                <div class="coord-input">
+                                    <label for="custom-position-x">Posição X:</label>
+                                    <input type="number" id="custom-position-x" value="20" min="0" max="100">
+                                </div>
+                                <div class="coord-input">
+                                    <label for="custom-position-y">Posição Y:</label>
+                                    <input type="number" id="custom-position-y" value="60" min="0" max="100">
+                                </div>
+                            </div>
+                            <div class="position-pad">
+                                <div class="position-btn" data-dir="top-left" data-for="custom"><i class="material-icons">arrow_back</i><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="top" data-for="custom"><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="top-right" data-for="custom"><i class="material-icons">arrow_forward</i><i class="material-icons">arrow_upward</i></div>
+                                <div class="position-btn" data-dir="left" data-for="custom"><i class="material-icons">arrow_back</i></div>
+                                <div class="position-btn" data-dir="center" data-for="custom"><i class="material-icons">center_focus_strong</i></div>
+                                <div class="position-btn" data-dir="right" data-for="custom"><i class="material-icons">arrow_forward</i></div>
+                                <div class="position-btn" data-dir="bottom-left" data-for="custom"><i class="material-icons">arrow_back</i><i class="material-icons">arrow_downward</i></div>
+                                <div class="position-btn" data-dir="bottom" data-for="custom"><i class="material-icons">arrow_downward</i></div>
+                                <div class="position-btn" data-dir="bottom-right" data-for="custom"><i class="material-icons">arrow_forward</i><i class="material-icons">arrow_downward</i></div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Tamanho da Fonte</div>
+                            <div class="slider-container">
+                                <input type="range" min="12" max="72" value="20" class="slider" id="custom-font-size">
+                                <div class="slider-value" id="custom-font-size-value">20px</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Cor do Texto</div>
+                            <div class="btn-group">
+                                <div class="color-option active" style="background: #FFFFFF;" data-color="#FFFFFF" data-for="custom"></div>
+                                <div class="color-option" style="background: #FF5252;" data-color="#FF5252" data-for="custom"></div>
+                                <div class="color-option" style="background: #4CAF50;" data-color="#4CAF50" data-for="custom"></div>
+                                <div class="color-option" style="background: #2196F3;" data-color="#2196F3" data-for="custom"></div>
+                                <div class="color-option" style="background: #FFC107;" data-color="#FFC107" data-for="custom"></div>
+                                <div class="color-option" style="background: #9C27B0;" data-color="#9C27B0" data-for="custom"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="control-title">Estilo da Fonte</div>
+                            <div class="btn-group" style="flex-direction: column;">
+                                <div class="font-option active" data-font="'Montserrat', sans-serif" data-for="custom">Montserrat</div>
+                                <div class="font-option" data-font="'Roboto', sans-serif" data-for="custom">Roboto</div>
+                                <div class="font-option" data-font="'Poppins', sans-serif" data-for="custom">Poppins</div>
+                                <div class="font-option" data-font="'Playfair Display', serif" data-for="custom">Playfair Display</div>
+                                <div class="font-option" data-font="'Lato', sans-serif" data-for="custom">Lato</div>
+                                <div class="font-option" data-font="'Oswald', sans-serif" data-for="custom">Oswald</div>
+                                <div class="font-option" data-font="'Raleway', sans-serif" data-for="custom">Raleway</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-group">
+                            <div class="bold-toggle">
+                                <input type="checkbox" id="custom-bold" data-for="custom">
+                                <label for="custom-bold">Texto em Negrito</label>
+                            </div>
+                        </div>
+                        
+                        <div class="text-preview" id="custom-preview">
+                            Preview do texto
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="template-section">
+                    <h3 class="control-title">Templates</h3>
+                    <p style="margin-bottom: 15px; font-size: 14px; color: #6c757d;">Salve suas configurações atuais como template para usar posteriormente.</p>
+                    <div class="template-controls">
+                        <button class="template-btn" id="save-template">Salvar Template</button>
+                        <button class="template-btn" id="load-template">Carregar Template</button>
+                        <button class="template-btn primary" id="apply-default">Aplicar Layout Padrão</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="preview-container">
+                <h2 class="section-title">Visualização do Post</h2>
+                
+                <div class="custom-post">
+                    <div class="post-image-container" id="post-image-container">
+                        <div class="upload-placeholder" id="upload-placeholder">
+                            <i class="material-icons upload-icon">image</i>
+                            <p>Faça upload de uma imagem para começar</p>
+                        </div>
+                        <img id="post-image" class="post-image hidden">
+                        
+                        <!-- Text Overlays -->
+
+                        <div id="type-text" class="text-overlay hidden" style="top: 20%; left: 20%;">
+                            <div class="text-content" style="font-size: 28px; color: #FFFFFF; font-family: 'Montserrat', sans-serif; font-weight: bold;">Tipo de Exame</div>
+                        </div>
+
+                        <div id="date-text" class="text-overlay hidden" style="top: 40%; left: 20%;">
+                            <div class="text-content" style="font-size: 24px; color: #FFFFFF; font-family: 'Montserrat', sans-serif; font-weight: bold;">Data do Exame</div>
+                        </div>
+
+                        <div id="custom-text-overlay" class="text-overlay hidden" style="top: 60%; left: 20%;">
+                            <div class="text-content" style="font-size: 20px; color: #FFFFFF; font-family: 'Montserrat', sans-serif; font-weight: bold;">Texto Personalizado</div>
+                        </div>
+                        
+                    </div>
+                </div>
+                
+                <button class="download-btn" id="download-btn" disabled>
+                    <i class="material-icons">file_download</i> Baixar Imagem
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para templates -->
+    <div class="modal" id="template-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Meus Templates</h3>
+                <button class="close-modal">&times;</button>
+            </div>
+            <div class="template-list" id="template-list">
+                <div class="no-templates">Nenhum template salvo ainda.</div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                <button class="template-btn" id="close-modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="toast" id="toast"></div>
+    
+    <script>
+        $(document).ready(function() {
+            // Variáveis globais
+            let isDragging = false;
+            let currentDraggedElement = null;
+            let startX, startY, initialX, initialY;
+            
+            // Elementos DOM
+            const imageUpload = document.getElementById('image-upload');
+            const uploadTrigger = document.getElementById('upload-trigger');
+            const fileName = document.getElementById('file-name');
+            const fileError = document.getElementById('file-error');
+            const postImage = document.getElementById('post-image');
+            const uploadPlaceholder = document.getElementById('upload-placeholder');
+            const downloadBtn = document.getElementById('download-btn');
+            const examTypeInput = document.getElementById('exam-type');
+            const examDateInput = document.getElementById('exam-date');
+            const customTextInput = document.getElementById('custom-text');
+            const typeText = document.getElementById('type-text');
+            const dateText = document.getElementById('date-text');
+            const customTextOverlay = document.getElementById('custom-text-overlay');
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Event Listeners
+            uploadTrigger.addEventListener('click', () => {
+                imageUpload.click();
+            });
+            
+            imageUpload.addEventListener('change', handleImageUpload);
+            
+            // Configurar tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    
+                    // Remover classe ativa de todas as tabs e conteúdos
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Adicionar classe ativa à tab e conteúdo clicados
+                    tab.classList.add('active');
+                    document.getElementById(`${tabId}-controls`).classList.add('active');
+                });
+            });
+            
+            // Atualizar textos quando os inputs mudam
+            examTypeInput.addEventListener('input', updateTexts);
+            examDateInput.addEventListener('input', updateTexts);
+            customTextInput.addEventListener('input', updateTexts);
+            
+            // Configurar controles de slider
+            setupSlider('type');
+            setupSlider('date');
+            setupSlider('custom');
+            
+            // Configurar botões de cor
+            setupColorButtons();
+            
+            // Configurar botões de fonte
+            setupFontButtons();
+            
+            // Configurar botões de posição
+            setupPositionButtons();
+            
+            // Configurar checkboxes de negrito
+            setupBoldCheckboxes();
+            
+            // Configurar inputs de posição
+            setupPositionInputs();
+            
+            // Configurar arrastar dos textos
+            setupTextDragging();
+            
+            // Configurar botão de download
+            downloadBtn.addEventListener('click', downloadImage);
+            
+            // Configurar templates
+            document.getElementById('save-template').addEventListener('click', saveTemplate);
+            document.getElementById('load-template').addEventListener('click', showTemplatesModal);
+            document.getElementById('apply-default').addEventListener('click', applyDefaultLayout);
+            document.querySelector('.close-modal').addEventListener('click', hideTemplatesModal);
+            document.getElementById('close-modal').addEventListener('click', hideTemplatesModal);
+            
+            // Inicializar previews
+            updateTexts();
+
+            
+            // Funções
+            function checkAndShowTemplatesModal() {
+                // Obter templates do localStorage
+                const templates = JSON.parse(localStorage.getItem('postTemplates') || '[]');
+                
+                // Se existirem templates, mostrar o modal com um pequeno delay
+                if (templates.length > 0) {
+                    setTimeout(() => {
+                        showTemplatesModal();
+                    }, 1000); // 2000 milissegundos = 2 segundos
+                }
+}
+
+            function handleImageUpload(e) {
+                const file = e.target.files[0];
+
+                if (!file) return;
+
+                // Validar se é uma imagem
+                if (!file.type.match('image.*')) {
+                    showError('Por favor, selecione apenas arquivos de imagem.');
+                    return;
+                }
+
+                // Validar tamanho do arquivo (máximo 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showError('A imagem deve ter no máximo 5MB.');
+                    return;
+                }
+
+                // Limpar erro anterior
+                hideError();
+
+                // Atualizar nome do arquivo
+                fileName.textContent = file.name;
+
+                // Criar um FileReader para ler a imagem
+                const reader = new FileReader();
+
+                reader.onload = function(event) {
+                    // Esconder placeholder e mostrar imagem
+                    uploadPlaceholder.classList.add('hidden');
+                    postImage.classList.remove('hidden');
+
+                    // Definir a fonte da imagem
+                    postImage.src = event.target.result;
+
+                    // Habilitar botão de download
+                    downloadBtn.disabled = false;
+
+                    // Mostrar os textos de sobreposição
+                    typeText.classList.remove('hidden');
+                    dateText.classList.remove('hidden');
+                    customTextOverlay.classList.remove('hidden');
+                    
+                    // Ajustar os textos para a nova imagem
+                    updateTextPositions();
+                    
+                    // Verificar e mostrar o modal de templates
+                    checkAndShowTemplatesModal();
+                };
+
+                reader.readAsDataURL(file);
+            }
+   
+            
+            function showError(message) {
+                fileError.textContent = message;
+                fileError.classList.remove('hidden');
+                imageUpload.classList.add('input-error');
+            }
+            
+            function hideError() {
+                fileError.classList.add('hidden');
+                imageUpload.classList.remove('input-error');
+            }
+            
+           // Função para atualizar textos e sua visibilidade
+                    // Função para atualizar textos e sua visibilidade
+            function updateTexts() {
+                // Atualiza o texto do Tipo de Exame
+                const examTypeText = $('#exam-type').val();
+                const typeTextOverlay = $('#type-text .text-content');
+                typeTextOverlay.text(examTypeText);
+                $('#type-text').css('display', examTypeText ? 'block' : 'none');
+
+                // Atualiza o texto da Data do Exame
+                const examDateText = $('#exam-date').val();
+                const dateTextOverlay = $('#date-text .text-content');
+                dateTextOverlay.text(examDateText);
+                $('#date-text').css('display', examDateText ? 'block' : 'none');
+                
+                // Atualiza o texto Personalizado
+                const customText = $('#custom-text').val();
+                const customTextOverlay = $('#custom-text-overlay .text-content');
+                customTextOverlay.text(customText);
+                $('#custom-text-overlay').css('display', customText ? 'block' : 'none');
+            }
+            
+            function setupSlider(type) {
+                const slider = document.getElementById(`${type}-font-size`);
+                const valueDisplay = document.getElementById(`${type}-font-size-value`);
+                
+                // Inicializar valor
+                valueDisplay.textContent = `${slider.value}px`;
+                
+                // Atualizar quando o slider mudar
+                slider.addEventListener('input', () => {
+                    const value = slider.value;
+                    valueDisplay.textContent = `${value}px`;
+                    
+                    // Aplicar ao texto
+                    document.querySelector(`#${type}-text .text-content`).style.fontSize = `${value}px`;
+                    
+                    // Atualizar preview
+                    document.getElementById(`${type}-preview`).style.fontSize = `${value}px`;
+                });
+            }
+            
+            function setupColorButtons() {
+                document.querySelectorAll('.color-option').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const color = this.getAttribute('data-color');
+                        const forType = this.getAttribute('data-for');
+                        
+                        // Remover classe ativa de todos os botões deste grupo
+                        document.querySelectorAll(`.color-option[data-for="${forType}"]`).forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        
+                        // Adicionar classe ativa ao botão clicado
+                        this.classList.add('active');
+                        
+                        // Aplicar cor ao texto
+                        document.querySelector(`#${forType}-text .text-content`).style.color = color;
+                        
+                        // Atualizar preview
+                        document.getElementById(`${forType}-preview`).style.color = color;
+                    });
+                });
+            }
+            
+            function setupFontButtons() {
+                document.querySelectorAll('.font-option').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const font = this.getAttribute('data-font');
+                        const forType = this.getAttribute('data-for');
+                        
+                        // Remover classe ativa de todos os botões deste grupo
+                        document.querySelectorAll(`.font-option[data-for="${forType}"]`).forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        
+                        // Adicionar classe ativa ao botão clicado
+                        this.classList.add('active');
+                        
+                        // Aplicar fonte ao texto
+                        document.querySelector(`#${forType}-text .text-content`).style.fontFamily = font;
+                        
+                        // Atualizar preview
+                        document.getElementById(`${forType}-preview`).style.fontFamily = font;
+                    });
+                });
+            }
+            function setupPositionButtons() {
+    document.querySelectorAll('.position-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const direction = this.getAttribute('data-dir');
+            const forType = this.getAttribute('data-for');
+            
+            const xInput = document.getElementById(`${forType}-position-x`);
+            const yInput = document.getElementById(`${forType}-position-y`);
+            
+            let currentX = parseFloat(xInput.value);
+            let currentY = parseFloat(yInput.value);
+            const step = 1; // Ajuste o passo aqui (e.g., 1 para 1%, 5 para 5%)
+
+            switch(direction) {
+                case 'top-left':
+                    currentX -= step;
+                    currentY -= step;
+                    break;
+                case 'top':
+                    currentY -= step;
+                    break;
+                case 'top-right':
+                    currentX += step;
+                    currentY -= step;
+                    break;
+                case 'left':
+                    currentX -= step;
+                    break;
+                case 'center':
+                    currentX = 50;
+                    currentY = 50;
+                    break;
+                case 'right':
+                    currentX += step;
+                    break;
+                case 'bottom-left':
+                    currentX -= step;
+                    currentY += step;
+                    break;
+                case 'bottom':
+                    currentY += step;
+                    break;
+                case 'bottom-right':
+                    currentX += step;
+                    currentY += step;
+                    break;
+            }
+            
+            // Garantir que os valores fiquem entre 0 e 100
+            currentX = Math.max(0, Math.min(100, currentX));
+            currentY = Math.max(0, Math.min(100, currentY));
+            
+            // Atualizar inputs de posição
+            xInput.value = currentX;
+            yInput.value = currentY;
+            
+            // Chamar a função para atualizar a posição do texto
+            updateTextPosition(forType, currentX, currentY);
+        });
+    });
+}
+            
+           
+            
+            function setupBoldCheckboxes() {
+                document.querySelectorAll('input[type="checkbox"][data-for]').forEach(checkbox => {
+                    checkbox.addEventListener('change', function() {
+                        const forType = this.getAttribute('data-for');
+                        const isBold = this.checked;
+                        
+                        // Aplicar negrito ao texto
+                        document.querySelector(`#${forType}-text .text-content`).style.fontWeight = isBold ? 'bold' : 'normal';
+                        
+                        // Atualizar preview
+                        document.getElementById(`${forType}-preview`).style.fontWeight = isBold ? 'bold' : 'normal';
+                    });
+                });
+            }
+            
+            function setupPositionInputs() {
+                // Configurar inputs de posição para tipo, data e texto personalizado
+                ['type', 'date', 'custom'].forEach(type => {
+                    const xInput = document.getElementById(`${type}-position-x`);
+                    const yInput = document.getElementById(`${type}-position-y`);
+                    
+                    xInput.addEventListener('change', () => {
+                        updateTextPosition(type, xInput.value, yInput.value);
+                    });
+                    
+                    yInput.addEventListener('change', () => {
+                        updateTextPosition(type, xInput.value, yInput.value);
+                    });
+                });
+            }
+            
+            function updateTextPosition(type, x, y) {
+                const element = document.getElementById(`${type}-text`);
+                element.style.left = `${x}%`;
+                element.style.top = `${y}%`;
+            }
+            
+            function updateTextPositions() {
+                // Atualizar todas as posições dos textos
+                ['type', 'date', 'custom'].forEach(type => {
+                    const xInput = document.getElementById(`${type}-position-x`);
+                    const yInput = document.getElementById(`${type}-position-y`);
+                    
+                    if (xInput && yInput) {
+                        updateTextPosition(type, xInput.value, yInput.value);
+                    }
+                });
+            }
+            
+            function setupTextDragging() {
+                const textElements = document.querySelectorAll('.text-overlay');
+                
+                textElements.forEach(element => {
+                    // Evento de mouse
+                    element.addEventListener('mousedown', startDrag);
+                    
+                    // Evento de toque
+                    element.addEventListener('touchstart', startDrag, { passive: false });
+                });
+                
+                document.addEventListener('mousemove', drag);
+                document.addEventListener('touchmove', drag, { passive: false });
+                document.addEventListener('mouseup', endDrag);
+                document.addEventListener('touchend', endDrag);
+            }
+            
+            function startDrag(e) {
+                e.preventDefault();
+                
+                isDragging = true;
+                currentDraggedElement = this;
+                
+                // Adicionar classe de arrastando
+                currentDraggedElement.classList.add('dragging');
+                
+                // Obter coordenadas iniciais
+                if (e.type === 'touchstart') {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                } else {
+                    startX = e.clientX;
+                    startY = e.clientY;
+                }
+                
+                // Obter posição inicial do elemento
+                const style = window.getComputedStyle(currentDraggedElement);
+                initialX = parseFloat(style.left);
+                initialY = parseFloat(style.top);
+            }
+            function drag(e) {
+                if (!isDragging) return;
+
+                e.preventDefault();
+
+                const postContainer = document.getElementById('post-image-container');
+                const containerRect = postContainer.getBoundingClientRect();
+
+                let currentX, currentY;
+                if (e.type === 'touchmove') {
+                    currentX = e.touches[0].clientX;
+                    currentY = e.touches[0].clientY;
+                } else {
+                    currentX = e.clientX;
+                    currentY = e.clientY;
+                }
+
+                // Calcular a nova posição do texto em porcentagem
+                const newX = ((currentX - containerRect.left) / containerRect.width) * 100;
+                const newY = ((currentY - containerRect.top) / containerRect.height) * 100;
+
+                // Ajustar a posição para evitar que o texto saia dos limites
+                const finalX = Math.max(0, Math.min(100, newX));
+                const finalY = Math.max(0, Math.min(100, newY));
+
+                // Aplicar a nova posição
+                currentDraggedElement.style.left = `${finalX}%`;
+                currentDraggedElement.style.top = `${finalY}%`;
+
+                // Atualizar inputs de posição
+                const elementId = currentDraggedElement.id;
+                const type = elementId.replace('-text', '');
+
+                document.getElementById(`${type}-position-x`).value = Math.round(finalX);
+                document.getElementById(`${type}-position-y`).value = Math.round(finalY);
+            }
+            
+           
+            
+            function endDrag() {
+                if (!isDragging) return;
+                
+                isDragging = false;
+                
+                // Remover classe de arrastando
+                if (currentDraggedElement) {
+                    currentDraggedElement.classList.remove('dragging');
+                    currentDraggedElement = null;
+                }
+            }
+            
+            function downloadImage() {
+                // Mostrar loading
+                const loading = document.createElement('div');
+                loading.className = 'loading';
+                loading.innerHTML = `
+                    <div class="spinner"></div>
+                    <p>Processando imagem...</p>
+                `;
+                document.body.appendChild(loading);
+                
+                // Usar html2canvas para converter a div em imagem
+                html2canvas(document.querySelector('.custom-post')).then(canvas => {
+                    // Criar um link para download
+                    const link = document.createElement('a');
+                    link.download = 'post-personalizado.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    
+                    // Remover loading
+                    document.body.removeChild(loading);
+                    
+                    // Mostrar mensagem de sucesso
+                    showToast('Imagem baixada com sucesso!');
+                }).catch(error => {
+                    console.error('Erro ao gerar a imagem:', error);
+                    
+                    // Remover loading
+                    document.body.removeChild(loading);
+                    
+                    // Mostrar mensagem de erro
+                    showToast('Erro ao baixar a imagem. Tente novamente.');
+                });
+            }
+            
+            function saveTemplate() {
+                // Coletar todas as configurações atuais
+                const template = {
+                    examType: examTypeInput.value,
+                    examDate: examDateInput.value,
+                    customText: customTextInput.value,
+                    typePosition: {
+                        x: document.getElementById('type-position-x').value,
+                        y: document.getElementById('type-position-y').value
+                    },
+                    datePosition: {
+                        x: document.getElementById('date-position-x').value,
+                        y: document.getElementById('date-position-y').value
+                    },
+                    customPosition: {
+                        x: document.getElementById('custom-position-x').value,
+                        y: document.getElementById('custom-position-y').value
+                    },
+                    typeStyles: {
+                        fontSize: document.getElementById('type-font-size').value,
+                        color: document.querySelector('.color-option.active[data-for="type"]').getAttribute('data-color'),
+                        fontFamily: document.querySelector('.font-option.active[data-for="type"]').getAttribute('data-font'),
+                        bold: document.getElementById('type-bold').checked
+                    },
+                    dateStyles: {
+                        fontSize: document.getElementById('date-font-size').value,
+                        color: document.querySelector('.color-option.active[data-for="date"]').getAttribute('data-color'),
+                        fontFamily: document.querySelector('.font-option.active[data-for="date"]').getAttribute('data-font'),
+                        bold: document.getElementById('date-bold').checked
+                    },
+                    customStyles: {
+                        fontSize: document.getElementById('custom-font-size').value,
+                        color: document.querySelector('.color-option.active[data-for="custom"]').getAttribute('data-color'),
+                        fontFamily: document.querySelector('.font-option.active[data-for="custom"]').getAttribute('data-font'),
+                        bold: document.getElementById('custom-bold').checked
+                    }
+                };
+                
+                // Obter templates existentes
+                let templates = JSON.parse(localStorage.getItem('postTemplates') || '[]');
+                
+                // Adicionar novo template
+                const templateName = prompt('Digite um nome para este template:');
+                if (!templateName) return;
+                
+                template.name = templateName;
+                template.date = new Date().toISOString();
+                templates.push(template);
+                
+                // Salvar no localStorage
+                localStorage.setItem('postTemplates', JSON.stringify(templates));
+                
+                // Mostrar mensagem de sucesso
+                showToast('Template salvo com sucesso!');
+            }
+            
+            function showTemplatesModal() {
+                const modal = document.getElementById('template-modal');
+                const templateList = document.getElementById('template-list');
+                
+                // Obter templates do localStorage
+                const templates = JSON.parse(localStorage.getItem('postTemplates') || '[]');
+                
+                // Limpar lista
+                templateList.innerHTML = '';
+                
+                if (templates.length === 0) {
+                    templateList.innerHTML = '<div class="no-templates">Nenhum template salvo ainda.</div>';
+                } else {
+                    // Adicionar cada template à lista
+                    templates.forEach((template, index) => {
+                        const templateItem = document.createElement('div');
+                        templateItem.className = 'template-item';
+                        templateItem.innerHTML = `
+                            <div>
+                                <strong>${template.name}</strong>
+                                <div style="font-size: 0.8rem; color: #6c757d;">${new Date(template.date).toLocaleDateString()}</div>
+                            </div>
+                            <div class="template-actions">
+                                <button class="template-action-btn load" data-index="${index}">Carregar</button>
+                                <button class="template-action-btn delete" data-index="${index}">Excluir</button>
+                            </div>
+                        `;
+                        templateList.appendChild(templateItem);
+                    });
+                    
+                    // Adicionar event listeners aos botões
+                    templateList.querySelectorAll('.template-action-btn.load').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const index = parseInt(this.getAttribute('data-index'));
+                            loadTemplate(templates[index]);
+                            hideTemplatesModal();
+                        });
+                    });
+                    
+                    templateList.querySelectorAll('.template-action-btn.delete').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const index = parseInt(this.getAttribute('data-index'));
+                            deleteTemplate(index);
+                            showTemplatesModal(); // Recarregar a lista
+                        });
+                    });
+                }
+                
+                // Mostrar modal
+                modal.style.display = 'flex';
+            }
+            
+            function hideTemplatesModal() {
+                const modal = document.getElementById('template-modal');
+                modal.style.display = 'none';
+            }
+            function loadTemplate(template) {
+    // Aplicar valores dos campos de texto
+    $('#exam-type').val(template.examType || '');
+    $('#exam-date').val(template.examDate || '');
+    $('#custom-text').val(template.customText || '');
+
+    // Aplicar posições e estilos diretamente nos overlays
+    // Tipo de Exame
+    const typeOverlay = $('#type-text');
+    const typeContent = typeOverlay.find('.text-content');
+    
+    typeOverlay.css({
+        'left': `${template.typePosition.x}%`,
+        'top': `${template.typePosition.y}%`
+    });
+    typeContent.css({
+        'font-size': `${template.typeStyles.fontSize}px`,
+        'color': template.typeStyles.color,
+        'font-family': template.typeStyles.fontFamily,
+        'font-weight': template.typeStyles.bold ? 'bold' : 'normal'
+    });
+
+    // Data do Exame
+    const dateOverlay = $('#date-text');
+    const dateContent = dateOverlay.find('.text-content');
+
+    dateOverlay.css({
+        'left': `${template.datePosition.x}%`,
+        'top': `${template.datePosition.y}%`
+    });
+    dateContent.css({
+        'font-size': `${template.dateStyles.fontSize}px`,
+        'color': template.dateStyles.color,
+        'font-family': template.dateStyles.fontFamily,
+        'font-weight': template.dateStyles.bold ? 'bold' : 'normal'
+    });
+
+    // Texto Personalizado
+    const customOverlay = $('#custom-text-overlay');
+    const customContent = customOverlay.find('.text-content');
+    
+    customOverlay.css({
+        'left': `${template.customPosition.x}%`,
+        'top': `${template.customPosition.y}%`
+    });
+    customContent.css({
+        'font-size': `${template.customStyles.fontSize}px`,
+        'color': template.customStyles.color,
+        'font-family': template.customStyles.fontFamily,
+        'font-weight': template.customStyles.bold ? 'bold' : 'normal'
+    });
+
+    // Atualizar os inputs no formulário para refletir as mudanças
+    $('#type-position-x').val(template.typePosition.x);
+    $('#type-position-y').val(template.typePosition.y);
+    $('#type-font-size').val(template.typeStyles.fontSize);
+    
+    $('#date-position-x').val(template.datePosition.x);
+    $('#date-position-y').val(template.datePosition.y);
+    $('#date-font-size').val(template.dateStyles.fontSize);
+    
+    $('#custom-position-x').val(template.customPosition.x);
+    $('#custom-position-y').val(template.customPosition.y);
+    $('#custom-font-size').val(template.customStyles.fontSize);
+
+    // Simular cliques para atualizar o estado visual dos botões de estilo e fonte
+    $(`.color-option[data-for="type"][data-color="${template.typeStyles.color}"]`).click();
+    $(`.font-option[data-for="type"][data-font="${template.typeStyles.fontFamily}"]`).click();
+    $('#type-bold').prop('checked', template.typeStyles.bold).trigger('change');
+
+    $(`.color-option[data-for="date"][data-color="${template.dateStyles.color}"]`).click();
+    $(`.font-option[data-for="date"][data-font="${template.dateStyles.fontFamily}"]`).click();
+    $('#date-bold').prop('checked', template.dateStyles.bold).trigger('change');
+
+    $(`.color-option[data-for="custom"][data-color="${template.customStyles.color}"]`).click();
+    $(`.font-option[data-for="custom"][data-font="${template.customStyles.fontFamily}"]`).click();
+    $('#custom-bold').prop('checked', template.customStyles.bold).trigger('change');
+    
+    // Atualizar textos e posições na tela
+    updateTexts();
+    showToast('Template carregado com sucesso!');
+}
+        
+          
+
+            
+            function deleteTemplate(index) {
+                // Obter templates do localStorage
+                let templates = JSON.parse(localStorage.getItem('postTemplates') || '[]');
+                
+                // Remover template
+                templates.splice(index, 1);
+                
+                // Salvar no localStorage
+                localStorage.setItem('postTemplates', JSON.stringify(templates));
+                
+                // Mostrar mensagem de sucesso
+                showToast('Template excluído com sucesso!');
+            }
+            
+            function applyDefaultLayout() {
+                // Definir valores padrão
+                examTypeInput.value = 'Ultrassonografia Obstétrica';
+                examDateInput.value = '25 de Outubro de 2023';
+                customTextInput.value = 'Confirmação de gravidez saudável';
+                
+                // Definir posições padrão
+                document.getElementById('type-position-x').value = 20;
+                document.getElementById('type-position-y').value = 20;
+                document.getElementById('date-position-x').value = 20;
+                document.getElementById('date-position-y').value = 40;
+                document.getElementById('custom-position-x').value = 20;
+                document.getElementById('custom-position-y').value = 60;
+                
+                // Definir estilos padrão para tipo
+                document.getElementById('type-font-size').value = 28;
+                document.getElementById('type-font-size-value').textContent = '28px';
+                document.querySelector('.color-option[data-for="type"][data-color="#FFFFFF"]').click();
+                document.querySelector('.font-option[data-for="type"][data-font="\'Montserrat\', sans-serif"]').click();
+                document.getElementById('type-bold').checked = true;
+                
+                // Definir estilos padrão para data
+                document.getElementById('date-font-size').value = 24;
+                document.getElementById('date-font-size-value').textContent = '24px';
+                document.querySelector('.color-option[data-for="date"][data-color="#FFFFFF"]').click();
+                document.querySelector('.font-option[data-for="date"][data-font="\'Montserrat\', sans-serif"]').click();
+                document.getElementById('date-bold').checked = true;
+                
+                // Definir estilos padrão para texto personalizado
+                document.getElementById('custom-font-size').value = 20;
+                document.getElementById('custom-font-size-value').textContent = '20px';
+                document.querySelector('.color-option[data-for="custom"][data-color="#FFFFFF"]').click();
+                document.querySelector('.font-option[data-for="custom"][data-font="\'Montserrat\', sans-serif"]').click();
+                document.getElementById('custom-bold').checked = true;
+                
+                // Atualizar textos e posições
+                updateTexts();
+                updateTextPositions();
+                
+                // Mostrar mensagem de sucesso
+                showToast('Layout padrão aplicado com sucesso!');
+            }
+            
+            function showToast(message) {
+                const toast = document.getElementById('toast');
+                toast.textContent = message;
+                toast.classList.add('show');
+                
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
